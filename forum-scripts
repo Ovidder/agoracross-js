@@ -1,0 +1,143 @@
+// 1. Мгновенные уведомления
+notifications.load('mentions');
+notifications.load('subscriptions');
+notifications.load('reputation');
+notifications.load('new_user');
+
+// 2. Смена темы (светлая / тёмная)
+var styleList = [
+  { class: 'light', name: 'sumeru desert' },
+  { class: 'dark', name: 'encanomiya' }
+];
+function getCookie(a){ /* ... */ }
+function setStyle(a){ /* ... */ }
+var selStyle=getCookie("selStyle");
+selStyle && setStyle(selStyle);
+$(document).pun_mainReady(function(){ /* ... */ });
+
+// 3. Скрытие минипрофиля
+FORUM.set('editor.addition.tags.hideprofile',{ /* ... */ });
+$().pun_mainReady(function(){ /* ... */ });
+
+// 4. Смена разрешения экрана (mob/desc)
+if(localStorage.getItem('rezise')) {
+  document.querySelector('meta[name="viewport"]').content = localStorage.getItem('rezise');
+}
+var meta = document.querySelector('meta[name="viewport"]');
+const btnResizeMOB = document.createElement('button');
+const btnResizeDESC = document.createElement('button');
+btnResizeMOB.textContent = 'MOB';
+btnResizeMOB.id = 'selectMobVers';
+btnResizeDESC.textContent = 'DESC';
+btnResizeDESC.id = 'selectDescVers';
+document.body.insertAdjacentElement('afterbegin', btnResizeMOB);
+document.body.insertAdjacentElement('afterbegin', btnResizeDESC);
+btnResizeDESC.addEventListener('click', ()=> { /* ... */ });
+btnResizeMOB.addEventListener('click', ()=> { /* ... */ });
+
+// 5. Отключение функций Rusff
+RusffCore.sets.rusff_smilepack = 0;
+RusffCore.sets.use_awards = 0;
+RusffCore.sets.files.button = false;
+RusffCore.sets.share = false;
+RusffCore.sets.tags = false;
+RusffCore.sets.graffiti = false;
+RusffCore.sets.show_reportBtn = false;
+
+// 6. Кнопка «Новые сообщения»
+if(GroupID != 3) {
+  $('#pun-ulinks .container').prepend('<li class="item1"><a href="/search.php?action=show_new">Новые сообщения</a></li>');
+}
+
+// 7. Навигация
+$(document).ready(function(){
+  $("#navig-button").click(function(){
+    $("#navigblock").fadeToggle();
+  });
+  $('.navbutton').click(function () {
+    $(this).toggleClass('navbutton_hover');
+  });
+});
+
+// 8. Замена дефисов на тире
+$('.post-content p').html(function(){
+  return this.innerHTML.replace(/(\s|&nbsp;)?-(\s|&nbsp;)/g,'$1&mdash;$2');
+});
+
+// 9. Тег [indent]
+(function(){
+  var b = '[indent]';
+  $("#button-strike").after('<td id="button-indent" title="Отступы"><img src="/i/blank.gif"  onclick="smile(\''+b+'\')"></td>');
+  var indent = '<span style="display:inline-block;margin:1em 2.1em;"></span>';
+  $('.post-content p:contains("'+b+'")').each(function(){
+    $(this).html( $(this).html().replace(/\[indent\]/gm, indent));
+  });
+}());
+
+// 10. Ссылка на цитату
+$('.quote-box>cite:contains("#")').each(function() {
+  var cntq = $(this).text(), pid = cntq.split(',')[0], lnkq = '<a class="qc-post-link" href="';
+  if($('.post'+pid).length){
+    $(this).html(lnkq+pid+'">'+cntq.split(',')[1]+'</a>');
+  } else {
+    $(this).html(lnkq+'/viewtopic.php?pid='+pid.split('#p')[1]+pid+'">'+cntq.split(',')[1]+'</a>');
+  }
+});
+$('#pun-viewtopic .pl-quote>a').each(function() {
+  $(this).attr('href',$(this).attr('href').replace('(\'','(\'#'+$(this).parents('.post').attr('id')+','));
+});
+
+// 11. Кнопки «Вверх/вниз»
+$(function(){
+  if ($(window).scrollTop() >= 250) $("#ToTop").fadeIn("slow");
+  $(window).scroll(function(){
+    if ($(window).scrollTop() <= 250) $("#ToTop").fadeOut("slow");
+    else $("#ToTop").fadeIn("slow");
+  });
+  if ($(window).scrollTop() <= $(document).height() - 999) $("#OnBottom").fadeIn("slow");
+  $(window).scroll(function(){
+    if ($(window).scrollTop() >= $(document).height() - 999) $("#OnBottom").fadeOut("slow");
+    else $("#OnBottom").fadeIn("slow");
+  });
+  $("#ToTop").click(function(){
+    $("html,body").animate({scrollTop:0},"slow");
+  });
+  $("#OnBottom").click(function(){
+    $("html,body").animate({scrollTop:$(document).height()},"slow");
+  });
+});
+
+// 12. Мгновенный предпросмотр
+var PPREV = {};
+PPREV.position = 0;
+PPREV.quote_cite = 'написал(а):';
+
+// 13. Кнопка предпросмотра
+(function (){
+  var a='Включить предпросмотр';
+  var b='Отключить предпросмотр';
+  var d='_PreviewToggle';
+  setCookiePPrev = function(a,b,c){ /* ... */ }
+  getCookiePPrev = function(a){ /* ... */ }
+  $('<small id="togglePreview"><input type="button" class="button" value="'+ b +'" onclick="togglePreview(this)"/></small>').insertAfter('#post fieldset:last legend');
+  var x = ParseContent;
+  window.togglePreview = function(sel){
+    if(sel.value==a){sel.value=b;setCookiePPrev(d,'0',-1000);ParseContent=x;ParseContent();$('#post-preview').show(); return}
+    if(sel.value==b){sel.value=a;setCookiePPrev(d,'OFF',30*3600*24*30*1000);if($('#pun-viewtopic').length){$('#post-preview').hide()}ParseContent=function(){return};return}
+  };
+  if(getCookiePPrev(d)=='OFF'){$('#togglePreview>.button').click()};
+})();
+
+// 14. Скрипт структуры DOM (от Kyle)
+$('#pun-index .tcr').each(function(){
+  $(this).find('.lastpost-link, .lastpost').wrapAll('<div class="sered">');
+});
+$('.punbb .post .post-author').each(function(){
+  $(this).find('li.pa-title, .pa-avatar, .pa-fld1').wrapAll('<div class="proffl">');
+});
+$('#pun-main .post-author ul').each(function() {
+  $(this).find('.pa-posts, .pa-respect, .pa-fld2, .pa-fld4').wrapAll('<div class="allps">'); 
+}); 
+$('body').each(function(){
+  $(this).find('#selectMobVers, #selectDescVers').wrapAll('<div class="sty">');
+});
